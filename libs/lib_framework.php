@@ -152,9 +152,18 @@ class lib_framework
     private function initSession($sessionName = false)
     {
         // session_name($this->sessionName);
-        ini_set('session.gc_maxlifetime', 28800);
-        session_set_cookie_params(28800);
+        // Frontend login may remain active for 24 hours. Backend login has its
+        // own, shorter lifetime below because both resources share a session.
+        ini_set('session.gc_maxlifetime', 86400);
+        session_set_cookie_params(86400);
         session_start();
+        if (isset($_SESSION['backend_current_user'])) {
+            $adminLoginAt = isset($_SESSION['backend_login_at'])
+                ? (int) $_SESSION['backend_login_at'] : 0;
+            if ($adminLoginAt > 0 && time() - $adminLoginAt >= 28800) {
+                unset($_SESSION['backend_current_user'], $_SESSION['backend_login_at']);
+            }
+        }
         header('Access-Control-Allow-Origin: *');
         header("Access-Control-Allow-Credentials: true");
         ini_set("memory_limit", - 1);
