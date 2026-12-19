@@ -822,10 +822,20 @@ class lib_entity
         if (isset($keyvalue['deleted']) && $keyvalue == '1') {
             $this->removeRelationshpRows($table, $keyvalue['id']);
         }
+        if (isset($keyvalue['deleted']) && $keyvalue['deleted'] == '1') {
+            $this->invalidateSitemapForDeletedRecord($table, $keyvalue);
+        }
         if ($where) {
             return true;
         }
         return $keyvalue['id'];
+    }
+
+    function invalidateSitemapForDeletedRecord($table, $keyvalue)
+    {
+        $vjconfig = lib_config::getInstance()->getConfig();
+        require_once $vjconfig['fwbasepath'] . 'resources/backend/modules/sitemapjob/SitemapInvalidator.php';
+        SitemapInvalidator::invalidateOnDelete($table, $keyvalue);
     }
 
     function removeRelationshpRows($table, $id)

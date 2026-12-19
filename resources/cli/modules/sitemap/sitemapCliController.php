@@ -92,6 +92,12 @@ class sitemapCliController extends CliResourceController
         $db = lib_database::getInstance();
         $sql = "delete from sitemap where page_module='" . $row['page_module'] . "'";
         $db->query($sql);
+
+        $config = lib_config::getInstance()->getConfig();
+        $tmpPath = $config['storage_basepath'] . 'sitemaps/' . $row['page_module'] . '_tmp';
+        if (is_dir($tmpPath)) {
+            shell_exec('rm -rf ' . escapeshellarg($tmpPath));
+        }
     }
 
     function postCleanupSiteMap($targetPath, $path)
