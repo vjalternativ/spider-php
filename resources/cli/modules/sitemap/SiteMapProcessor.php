@@ -190,7 +190,8 @@ class SiteMapProcessor
     {
         $cnode = false;
         if (isset($data['val'])) {
-            $cnode = $node->appendChild($xmlDoc->createElement($data['element'], $data['val']));
+            $cnode = $node->appendChild($xmlDoc->createElement($data['element']));
+            $cnode->appendChild($xmlDoc->createTextNode($data['val']));
         } else {
 
             if (isset($data['element'])) {
