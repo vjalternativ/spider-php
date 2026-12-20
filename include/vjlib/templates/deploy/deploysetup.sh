@@ -11,7 +11,7 @@ cd project
 git init
 git config user.email "vj.alternativ@gmail.com"
 git config user.name "vijay"
-git pull https://vjalternativ:password@github.com/vjalternativ/repo.git master
+git pull git@github.com:vjalternativ/repo.git master
 mkdir templates_c
 mkdir locks
 mkdir cache
@@ -25,7 +25,7 @@ cd controlarea
 git init
 git config user.email "vj.alternativ@gmail.com"
 git config user.name "vijay"
-git pull https://vjalternativ:password@github.com/vjalternativ/spider-php.git master
+git pull git@github.com:vjalternativ/spider-php.git master
 mkdir templates_c
 mkdir cache
 cd ../../

@@ -77,11 +77,21 @@ cd <yourprojectpath>
 php index.php spider install
 
 
-## now you can login into backend with below credentials
+## now you can login into backend
 
 url <baseurl>/backend
 username : vjalternativ
-password : workst@48
+
+No default password ships with the framework. During `php index.php spider install`
+the installer prompts you to set the developer account password and stores only its
+hash. In a non-interactive run, set `SPIDER_DEVELOPER_PASSWORD` in the environment
+or use the one-time generated password the installer prints. You can change the
+password at any time from the backend **User -> Change Password** screen
+(`userBackendController::action_getNewpwd`).
+
+Deploy templates under `include/vjlib/templates/deploy/` use credential-free git
+remotes (`git@github.com:...`). Configure SSH keys or a git credential helper
+instead of embedding credentials in repository URLs.
 
 
 ## Agent workspace / git access

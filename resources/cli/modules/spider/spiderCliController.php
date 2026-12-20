@@ -17,7 +17,74 @@ class spiderCliController extends CliResourceController
             $datapatch = SchemaDataPatcher::getInstance();
             $datapatch->addRepairTable("user");
             $datapatch->repairFramework();
+            $this->_ensureDeveloperPassword();
         }
+    }
+
+    private function _isInteractive()
+    {
+        if (defined('STDIN')) {
+            if (function_exists('stream_isatty')) {
+                return @stream_isatty(STDIN);
+            }
+            if (function_exists('posix_isatty')) {
+                return @posix_isatty(STDIN);
+            }
+        }
+        return false;
+    }
+
+    private function _generatePassword($length = 16)
+    {
+        $alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        $bytes = random_bytes($length);
+        $password = '';
+        for ($i = 0; $i < $length; $i++) {
+            $password .= $alphabet[ord($bytes[$i]) % strlen($alphabet)];
+        }
+        return $password;
+    }
+
+    private function _ensureDeveloperPassword()
+    {
+        $db = lib_database::getInstance();
+        $row = $db->getrow("select id, user_hash from user where user_name = 'vjalternativ' and deleted = 0");
+        if (! $row) {
+            return;
+        }
+        if (! empty($row['user_hash'])) {
+            return;
+        }
+
+        $password = '';
+        $envPassword = getenv('SPIDER_DEVELOPER_PASSWORD');
+        if (is_string($envPassword) && trim($envPassword) !== '') {
+            $password = trim($envPassword);
+        } elseif ($this->_isInteractive()) {
+            while (trim($password) === '') {
+                echo "set the developer (vjalternativ) password : ";
+                $line = fgets(STDIN);
+                if ($line === false) {
+                    break;
+                }
+                $password = trim($line);
+            }
+        }
+
+        if (trim($password) === '') {
+            $password = $this->_generatePassword();
+            echo "generated developer (vjalternativ) password : " . $password . PHP_EOL;
+            echo "change it after first login." . PHP_EOL;
+        }
+
+        $hash = md5($password);
+        $db->query("update user set user_hash = '" . addslashes($hash) . "' where id = '" . addslashes($row['id']) . "'");
+
+        $verify = $db->getrow("select user_hash from user where id = '" . addslashes($row['id']) . "'");
+        if (empty($verify) || $verify['user_hash'] !== $hash) {
+            throw new Exception("unable to set the developer account password; user_hash is still empty");
+        }
+        echo "developer account password set." . PHP_EOL;
     }
 
     function action_repair()
