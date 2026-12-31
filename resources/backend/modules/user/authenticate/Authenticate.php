@@ -48,6 +48,9 @@ class Authenticate {
 	    }
 
 	    $this->setsession($resource."_current_user", $row);
+	    if ($resource === 'backend') {
+	        $_SESSION['backend_login_at'] = time();
+	    }
 
 	}
 
